@@ -60,7 +60,6 @@ Or let `install.sh` drive the whole sequence:
 ```bash
 ./install.sh                    # setup -> verify -> build
 ./install.sh --build-mesa       # build dzn from source if the distro Mesa lacks it
-./install.sh --run server       # setup -> verify -> build -> run
 ```
 
 On WSL2: WSL has no native AMD Vulkan driver. Mesa's `dzn` translates Vulkan to
@@ -138,18 +137,6 @@ The file is used exactly as written, so it will contain any API keys: don't comm
 
 ## Parameters
 
-### NAME
-
-`install.sh` - set up Vulkan (system driver on native Linux, dzn on WSL2) and build llama.cpp, optionally run a model
-`run.sh` - run a GGUF model with llama.cpp (Vulkan)
-
-### SYNOPSIS
-
-```
-install.sh [OPTIONS]
-run.sh [OPTIONS] [server|chat|bench] [-- LLAMA_ARGS...]
-```
-
 ### OPTIONS
 
 Shared by `install.sh` and `run.sh`:
@@ -163,7 +150,8 @@ Shared by `install.sh` and `run.sh`:
 -c, --ctx N         context size (default: 8192)
 -d, --dir PATH      llama.cpp checkout (default: ~/llama.cpp)
     --mcp-config FILE  MCP/web UI config JSON (see examples/mcp.example.json);
-                    server mode only (with install.sh, requires --run server)
+                    server mode only (with install.sh, requires --run server).
+                    Only HTTP(S) MCP servers; the file may contain API keys
     --allow-remote  with MCP on, bind beyond localhost (the MCP proxy is an open relay)
 -h, --help          print usage and exit
 ```
@@ -194,7 +182,8 @@ HOST        default bind address
 NGL         default GPU layers
 CTX         default context size
 LLAMA_DIR   default llama.cpp checkout
-MCP_CONFIG  default MCP/web UI config JSON (server mode only; see --mcp-config)
+MCP_CONFIG  path to the MCP/web UI config JSON (server mode only; see --mcp-config).
+            HTTP(S) MCP servers only; may contain API keys, so don't commit it
 ```
 
 Flags override environment variables.

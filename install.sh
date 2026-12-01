@@ -52,11 +52,11 @@ done
 export MODEL PORT HOST NGL CTX LLAMA_DIR MCP_CONFIG
 
 if [ "$SKIP_SETUP" -eq 0 ]; then
-  ./01-setup-wsl-vulkan.sh
+  ./01-vulkan-setup.sh
   source /etc/profile.d/wsl-vulkan.sh
   ./02-verify-vulkan.sh
 fi
-[ "$SKIP_BUILD" -eq 0 ] && ./03-build-llamacpp.sh
+[ "$SKIP_BUILD" -eq 0 ] && ./03-install-llama.sh
 
 CMD="./04-run-qwen3.sh --model \"$MODEL\" --port $PORT${HOST:+ --host $HOST} --ngl $NGL --ctx $CTX --dir \"$LLAMA_DIR\"${MCP_CONFIG:+ --mcp-config \"$MCP_CONFIG\"}$([ "$ALLOW_REMOTE" = 1 ] && echo ' --allow-remote')"
 if [ -n "$RUN_MODE" ]; then
