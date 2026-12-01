@@ -36,8 +36,11 @@ WORKDIR /src
 # GGML_NATIVE=OFF: don't tune for the build machine's CPU, so the image runs on any x86_64 host
 RUN cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DGGML_VULKAN=ON -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=OFF \
+      -DLLAMA_CURL=ON -DLLAMA_OPENSSL=ON \
       -DLLAMA_BUILD_TESTS=OFF \
  && cmake --build build -j"$(nproc)" --target llama-server llama-cli llama-bench
+# The MCP proxy needs OpenSSL to reach https:// MCP servers
+RUN ldd build/bin/llama-server | grep -qi libssl || echo 'WARNING: llama-server not linked to OpenSSL (MCP proxy cannot use https)'
 RUN mkdir -p /opt/llama/bin \
  && cp build/bin/llama-server build/bin/llama-cli build/bin/llama-bench /opt/llama/bin/ \
  && ldd /opt/llama/bin/llama-server | awk '/=> \//{print $3}' | xargs -r readlink -f | xargs -r dpkg -S 2>/dev/null | cut -d: -f1 | tr ',' '\n' | tr -d ' ' | sort -u \
